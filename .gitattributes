@@ -1,0 +1,5 @@
+# Preserve canonical reference bytes and SHA-256 hashes on every platform.
+examples/synthetic/**/*.4dv binary
+examples/synthetic/**/*.json text eol=lf
+examples/synthetic/**/*.csv text eol=lf
+examples/synthetic/**/*.sha256 text eol=lf

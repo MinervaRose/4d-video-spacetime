@@ -1,0 +1,69 @@
+{
+  "asset_spec_version": "1.0",
+  "coordinate_order": [
+    "x",
+    "y",
+    "z",
+    "t"
+  ],
+  "coordinate_system": {
+    "spatial_handedness": "right-handed",
+    "t": "increasing_source_time",
+    "x": "right",
+    "y": "up",
+    "z": "toward_viewer_before_3d_camera"
+  },
+  "created_utc": "2026-09-27T00:00:00Z",
+  "fields": {
+    "alpha": true,
+    "confidence": true,
+    "frame_index": true,
+    "point_id": true,
+    "rgb": true,
+    "source_time_seconds": true,
+    "track_id": true
+  },
+  "ground_truth": {
+    "equations": {
+      "x": "x0 + v*t",
+      "y": "y0",
+      "z": "z0"
+    },
+    "parameters": {
+      "v": 0.6,
+      "x0": 0.0,
+      "y0": 0.15,
+      "z0": -0.1
+    },
+    "trajectory_type": "constant_velocity"
+  },
+  "normalization": {
+    "spatial": {
+      "applied": false,
+      "method": "already-normalized-ground-truth",
+      "original_units": "dimensionless"
+    },
+    "time": {
+      "applied": true,
+      "source_max_seconds": 2.0,
+      "source_min_seconds": 0.0,
+      "source_time_mapping": "t + 1",
+      "target_max": 1.0,
+      "target_min": -1.0
+    }
+  },
+  "provenance": {
+    "generator_version": "1.0",
+    "git_commit": null,
+    "pipeline_version": "0.1.0",
+    "random_seed": null
+  },
+  "record_count": 101,
+  "scene_id": "constant-velocity-x",
+  "source": {
+    "fixture_name": "constant-velocity-x",
+    "generator_version": "1.0",
+    "sample_count": 101,
+    "type": "synthetic"
+  }
+}

@@ -13,9 +13,10 @@ simple motion structures preserved?
 
 WO-001 establishes the repository foundation: an installable Python package,
 import smoke test, lint configuration, and a plain TypeScript/Vite placeholder.
-Reconstruction, 4D mathematics, synthetic fixtures, rendering, and the research
-notebook are not implemented. Synthetic fixtures are the next development phase,
-subject to review of this foundation.
+WO-002 adds three deterministic analytical [synthetic fixtures](examples/synthetic/README.md)
+and Python v1 asset writing, parsing, validation, CSV export, and checksums.
+Reconstruction, 4D rotations/projection, rendering, and the research notebook
+are not implemented.
 
 ## Architecture
 
