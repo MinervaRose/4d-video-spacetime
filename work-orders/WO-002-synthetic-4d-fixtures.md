@@ -541,7 +541,7 @@ Use `null` or an empty value when unavailable.
 
 Canonical synthetic fixture equations should directly produce values inside a safe range.
 
-Do not apply a hidden second normalization step unless required.
+The canonical fixtures are already-normalized test data, exempt from the general spatial-centering recommendation for reconstructed scenes. Do not recenter or rescale them; preserve their defining equations and coordinates, including nonzero spatial means.
 
 Metadata should state clearly whether spatial normalization was applied.
 

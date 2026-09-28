@@ -97,6 +97,7 @@ WO-003 must implement:
 - source-time slicing utilities;
 - Python reference tests;
 - fixture-based mathematical validation;
+- required deterministic parity reference cases for WO-004;
 - optional export of derived validation data for later viewer use.
 
 WO-003 must **not** implement:
@@ -409,13 +410,13 @@ d4 = 3.0
 
 for normalized coordinates.
 
-The function must reject or clearly handle points where:
+Here `t` denotes the rotated coordinate `t'` supplied to projection. Valid projection requires:
 
 ```text
-abs(d4 - t) < epsilon
+d4 >= max(t') + margin
 ```
 
-Do not allow silent infinities or explosive undefined values.
+Use a documented positive safety margin, comfortably larger than `epsilon`, over all geometry being projected, as specified in `docs/4d-math-spec.md`. Reject or clearly mark points violating the margin, including those with `t' >= d4`; a nonzero denominator alone is insufficient. Do not allow silent infinities or explosive undefined values.
 
 ---
 
@@ -480,7 +481,7 @@ For fixed `(x, y, z)` and larger valid `t` closer to `d4`, projected magnitude s
 
 ### Singularity protection
 
-Unsafe denominator cases must be rejected clearly.
+Cases violating the documented safety margin, including near-zero and negative denominators, must be rejected clearly.
 
 ---
 
@@ -688,12 +689,12 @@ The math should remain CPU-fast and easy to inspect.
 
 The browser implementation arrives in WO-004.
 
-WO-003 should make future parity easy by:
+WO-003 must prepare parity reference cases for WO-004 by:
 
 - documenting matrix layout;
 - documenting multiplication order;
 - exposing deterministic test vectors;
-- optionally exporting a tiny JSON parity fixture.
+- exporting a tiny deterministic JSON parity fixture with known inputs and expected outputs.
 
 Recommended:
 
@@ -703,9 +704,11 @@ examples/math-parity/reference-cases.json
 
 with a few known inputs and expected outputs.
 
-Example cases may include:
+Required cases include:
 
 - XT quarter turn;
+- YT quarter turn;
+- ZT quarter turn;
 - composed XT→ZT transform;
 - orthographic projection;
 - perspective projection.
@@ -716,7 +719,7 @@ Do not implement the TypeScript math engine unless needed for a minimal interope
 
 ## 27. Reference parity fixture
 
-If created, use a small deterministic schema such as:
+The required fixture must use a small deterministic schema such as:
 
 ```json
 {
@@ -947,7 +950,7 @@ slicing
 fixture geometry
 ```
 
-and, preferably:
+and the required parity reference fixture, recommended at:
 
 ```text
 examples/math-parity/reference-cases.json
@@ -973,6 +976,7 @@ All of the following must be true:
 - orthographic 4D-to-3D projection works;
 - perspective 4D-to-3D projection works;
 - perspective singularities are handled explicitly;
+- deterministic parity reference cases are exported for WO-004;
 - canonical tesseract has 16 vertices and 32 valid edges;
 - source-time slicing works;
 - all three WO-002 fixtures behave structurally as expected;

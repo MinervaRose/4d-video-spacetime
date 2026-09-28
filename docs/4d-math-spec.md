@@ -68,7 +68,7 @@ No implementation may silently reorder these coordinates.
 
 ### 3.1 Spatial normalization
 
-Before export to the viewer, the reconstructed or synthetic scene should be centered around the spatial origin:
+Before export to the viewer, a reconstructed scene should be centered around the spatial origin:
 
 ```text
 mean(x) ≈ 0
@@ -85,6 +85,8 @@ The scene should then be scaled so that its largest spatial extent fits approxim
 on each spatial axis.
 
 Exact preservation of metric units is not required for the first visual release, but original units and scaling factors should be retained in metadata when known.
+
+The canonical WO-002 synthetic fixtures are already-normalized test data and are exempt from this centering and scaling recommendation. Preserve their defining coordinates without further spatial normalization, even when their spatial means are nonzero.
 
 ### 3.2 Time normalization
 
@@ -299,10 +301,10 @@ This is the preferred visual mode for the tesseract-style viewer.
 Choose a 4D camera distance:
 
 ```text
-d4 > max(t')
+d4 >= max(t') + margin
 ```
 
-with a safety margin.
+with a documented positive safety margin, comfortably larger than the numerical denominator threshold. The maximum covers all geometry being projected, including the tesseract, after rotation. This condition must hold whenever geometry, rotations, or `d4` change; merely avoiding a near-zero denominator is insufficient, and points with `t' >= d4` are invalid.
 
 Define:
 
@@ -487,7 +489,7 @@ z(t) = z0
 
 the 4D trajectory is curved.
 
-The validation suite must verify that these structural properties remain identifiable before and after supported rotations and projections.
+The validation suite must verify these structural properties in canonical 4D coordinates and their mathematically valid rotated forms (for example, the stationary line rotates with the time axis, while straightness and curvature are preserved). They need not remain visually identifiable in every 3D projection: projection can hide or collapse structure. Visual checks must use representative non-degenerate views.
 
 ---
 

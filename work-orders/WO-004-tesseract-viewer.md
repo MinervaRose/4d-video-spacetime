@@ -481,13 +481,13 @@ Do not expose a large number of projection parameters.
 
 ## 18. Perspective safety
 
-The TypeScript projection layer must protect against:
+The TypeScript projection layer must enforce:
 
 ```text
-abs(d4 - t') < epsilon
+d4 >= max(t') + margin
 ```
 
-in the same spirit as the Python implementation.
+with the same documented positive safety margin as the Python implementation, comfortably larger than the numerical denominator threshold. Include all projected geometry, including the tesseract, in the rotated maximum and recheck when geometry, rotations, or `d4` change. Merely avoiding a near-zero denominator is insufficient; points violating the margin, including those with `t' >= d4`, are invalid.
 
 Do not silently generate infinities.
 
@@ -824,10 +824,12 @@ In addition to automated tests, manually verify:
 
 ### Stationary fixture
 
-With all angles zero:
+With all angles zero, in canonical coordinates or orthographic 4D projection:
 
 - spatial position remains fixed;
 - trajectory extends along the hidden time dimension.
+
+In perspective 4D projection, the time-dependent scale may change projected spatial position even for this stationary fixture.
 
 Under `XT`:
 
@@ -844,8 +846,8 @@ Under `YT` and `ZT`:
 
 ### Constant acceleration fixture
 
-- curvature remains visible;
-- temporal rotation does not collapse it into an obviously incorrect straight line.
+- curvature remains mathematically valid in 4D before and after rotation;
+- curvature is visible in representative non-degenerate views; a particular 3D projection may legitimately hide or collapse it.
 
 ### Tesseract
 
