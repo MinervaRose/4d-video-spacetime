@@ -11,12 +11,13 @@ simple motion structures preserved?
 
 ## Current status
 
-WO-001 establishes the repository foundation: an installable Python package,
-import smoke test, lint configuration, and a plain TypeScript/Vite placeholder.
-WO-002 adds three deterministic analytical [synthetic fixtures](examples/synthetic/README.md)
-and Python v1 asset writing, parsing, validation, CSV export, and checksums.
-Reconstruction, 4D rotations/projection, rendering, and the research notebook
-are not implemented.
+WO-001 establishes the repository foundation. WO-002 adds three deterministic
+[synthetic fixtures](examples/synthetic/README.md) and canonical v1 asset I/O.
+WO-003 validates the Python 4D mathematics. WO-004 adds an experimental browser
+viewer for those synthetic assets, with a canonical tesseract, six 4D rotations,
+projection modes, and source-time slicing. It is a research instrument for the
+visual decision gate. Real video reconstruction and the research notebook are
+not yet implemented.
 
 ## Architecture
 
@@ -29,7 +30,7 @@ short video → reconstruction / tracking → (x, y, z, t)
 
 Python research tooling lives in `src/fourd_video/`; the isolated frontend
 workspace lives in `viewer/`. Future Colab notebooks belong in `notebooks/`,
-and redistributable examples in `examples/`. The viewer will consume the
+and redistributable examples in `examples/`. The viewer consumes the
 canonical asset format independently of any reconstruction model.
 
 Canonical documents:
@@ -66,9 +67,8 @@ changing execution policy:
 .\.venv\Scripts\python.exe -m ruff check .
 ```
 
-There are no runtime Python dependencies or GPU requirements. Direct development
-dependencies are pinned in `pyproject.toml`; transitive Python dependencies are
-not fully locked in this foundation.
+Python requirements are declared in `pyproject.toml`; no GPU is required for
+the current synthetic and mathematical tests.
 
 ## Viewer setup
 
@@ -82,8 +82,10 @@ npm run build
 npm run dev
 ```
 
-Open the local URL printed by Vite to see the foundation placeholder. The build
-checks TypeScript and writes generated files to `viewer/dist/`.
+Open the local URL printed by Vite to explore the synthetic viewer. Use the six
+sliders to rotate in 4D and drag the scene to orbit the separate 3D camera.
+Run `npm run test` for TypeScript parity and asset tests. The build checks
+TypeScript and writes generated files to `viewer/dist/`.
 
 The root npm workspace owns the single `package-lock.json`; viewer dependencies
 are declared only in `viewer/package.json`. For repeatable installation from the
