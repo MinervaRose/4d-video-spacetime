@@ -1,0 +1,10 @@
+{
+  "name": "4d-video-spacetime",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["viewer"],
+  "scripts": {
+    "viewer:build": "npm run build --workspace viewer",
+    "viewer:dev": "npm run dev --workspace viewer"
+  }
+}

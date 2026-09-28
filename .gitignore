@@ -1,0 +1,41 @@
+# Python environments, packaging, and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Node / Vite
+node_modules/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Notebooks / Colab scratch output
+.ipynb_checkpoints/
+sample_data/
+outputs/
+tmp/
+
+# Downloaded model weights and temporary video exports belong here.
+# Small canonical binary fixtures elsewhere remain trackable.
+checkpoints/
+downloads/
+video-outputs/
+
+# Local configuration / credentials
+.env
+.env.*
+!.env.example
+
+# Operating-system noise
+.DS_Store
+Thumbs.db
+Desktop.ini

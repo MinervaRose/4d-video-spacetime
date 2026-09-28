@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, cite this repository. Publication and archival metadata are pending."
+type: software
+title: "Video as Spacetime"
+authors:
+  - name: "4d-video-spacetime contributors"
+repository-code: "https://github.com/MinervaRose/4d-video-spacetime"
+license: MIT
