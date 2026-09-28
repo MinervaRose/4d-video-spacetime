@@ -9,7 +9,7 @@ description = "Repository foundation for Video as Spacetime"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-dependencies = []
+dependencies = ["numpy==2.2.6"]
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.5", "ruff==0.11.2"]
