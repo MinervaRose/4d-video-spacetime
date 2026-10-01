@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { FIXTURES, loadFixture, type Asset, type FixtureName } from './assets';
+import { SCENES, loadScene, trajectorySegments, type Asset, type SceneName } from './assets';
 import { applyRotation, compose, PLANES, projectOrthographic, projectPerspective, rotation, sourceTimeSlice, type Plane, type Vec3, type Vec4 } from './math4d';
 import { generateTesseract } from './tesseract';
 import './style.css';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('Missing viewer mount');
-app.innerHTML = `<section class="stage" aria-label="4D scene"><header><p>Synthetic decision gate · WO-004</p><h1>Video as Spacetime</h1><span>Drag: orbit 3D camera · Scroll: zoom</span></header><div id="canvas"></div><footer>Blue: tesseract chamber &nbsp; · &nbsp; Amber: synthetic trajectory</footer><div id="status" role="status"></div></section><aside><p class="eyebrow">Controls</p><h2>Explore four dimensions</h2><p class="hint">4D angles transform the object before projection. Camera orbit only changes your 3D view.</p><label>Fixture<select id="fixture"></select></label><label>4D projection<select id="projection"><option value="perspective">Perspective · d4 = 3</option><option value="orthographic">Orthographic · reference</option></select></label><section><h3>4D rotation</h3><p class="hint">Execution order: XY → XZ → YZ → XT → YT → ZT</p><div id="angles"></div></section><section><h3>Source-time slice</h3><p class="hint">Original normalized t, before rotation · |t − τ| ≤ δ</p><div class="row"><label for="tau">τ</label><input id="tau" type="range" min="-1" max="1" step="0.01" value="0"><output id="tau-value">0.00</output></div><div class="row"><label for="delta">δ</label><input id="delta" type="range" min="0" max="2" step="0.01" value="1"><output id="delta-value">1.00</output></div></section><div class="actions"><button id="reset">Reset view</button><span id="count"></span></div><details><summary>Validation state</summary><p id="validation"></p></details></aside>`;
+app.innerHTML = `<section class="stage" aria-label="4D scene"><header><p>WO-005 feasibility viewer</p><h1>Video as Spacetime</h1><span>Drag: orbit 3D camera · Scroll: zoom</span></header><div id="canvas"></div><footer>Blue: tesseract chamber &nbsp; · &nbsp; Amber: trajectories</footer><div id="status" role="status"></div></section><aside><p class="eyebrow">Controls</p><h2>Explore four dimensions</h2><p class="hint">4D angles transform the object before projection. Camera orbit only changes your 3D view.</p><label>Scene<select id="fixture"></select></label><label>4D projection<select id="projection"><option value="perspective">Perspective · d4 = 3</option><option value="orthographic">Orthographic · reference</option></select></label><section><h3>4D rotation</h3><p class="hint">Execution order: XY → XZ → YZ → XT → YT → ZT</p><div id="angles"></div></section><section><h3>Source-time slice</h3><p class="hint">Original normalized t, before rotation · |t − τ| ≤ δ</p><div class="row"><label for="tau">τ</label><input id="tau" type="range" min="-1" max="1" step="0.01" value="0"><output id="tau-value">0.00</output></div><div class="row"><label for="delta">δ</label><input id="delta" type="range" min="0" max="2" step="0.01" value="1"><output id="delta-value">1.00</output></div></section><div class="actions"><button id="reset">Reset view</button><span id="count"></span></div><details><summary>Validation state</summary><p id="validation"></p></details></aside>`;
 const $ = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing ${id}`);
@@ -31,14 +31,14 @@ const pointGeometry = new THREE.BufferGeometry();
 scene.add(new THREE.LineSegments(chamberGeometry, new THREE.LineBasicMaterial({ color: 0x6a91b1, transparent: true, opacity: 0.57 })),
   new THREE.LineSegments(lineGeometry, new THREE.LineBasicMaterial({ color: 0xffb66b })),
   new THREE.Points(pointGeometry, new THREE.PointsMaterial({ color: 0xffd6a5, size: 0.048 })));
-const state: { fixture: FixtureName; projection: 'perspective' | 'orthographic'; angles: Record<Plane, number>; tau: number; delta: number; asset: Asset | null } = {
+const state: { fixture: SceneName; projection: 'perspective' | 'orthographic'; angles: Record<Plane, number>; tau: number; delta: number; asset: Asset | null } = {
   fixture: 'constant-velocity-x', projection: 'perspective', angles: { XY: 0, XZ: 0, YZ: 0, XT: 0, YT: 0, ZT: 0 }, tau: 0, delta: 1, asset: null,
 };
 const review = new URLSearchParams(location.search);
 const reviewFixture = review.get('fixture');
-if (reviewFixture && FIXTURES.includes(reviewFixture as FixtureName)) state.fixture = reviewFixture as FixtureName;
+if (reviewFixture && SCENES.includes(reviewFixture as SceneName)) state.fixture = reviewFixture as SceneName;
 const fixtureSelect = $<HTMLSelectElement>('fixture');
-for (const name of FIXTURES) fixtureSelect.add(new Option(name.replaceAll('-', ' '), name));
+for (const name of SCENES) fixtureSelect.add(new Option(name.replaceAll('-', ' '), name));
 fixtureSelect.value = state.fixture;
 for (const plane of PLANES) {
   const row = document.createElement('div');
@@ -83,8 +83,8 @@ function updateGeometry(): void {
     const chamber: number[] = [], line: number[] = [], points: number[] = [];
     for (const [a, b] of tesseract.edges) { push(chamber, projected[a]); push(chamber, projected[b]); }
     selected.forEach((_, i) => push(points, projected[16 + i]));
-    for (let i = 1; i < selected.length; i++) if (selected[i].trackId >= 0 && selected[i].trackId === selected[i - 1].trackId && selected[i].frameIndex === selected[i - 1].frameIndex + 1) {
-      push(line, projected[16 + i - 1]); push(line, projected[16 + i]);
+    for (const [previous, current] of trajectorySegments(selected)) {
+      push(line, projected[16 + previous]); push(line, projected[16 + current]);
     }
     write(chamberGeometry, chamber); write(lineGeometry, line); write(pointGeometry, points);
     $('status').textContent = '';
@@ -95,12 +95,12 @@ function updateGeometry(): void {
     $('status').textContent = error instanceof Error ? error.message : String(error);
   }
 }
-async function selectFixture(name: FixtureName): Promise<void> {
+async function selectFixture(name: SceneName): Promise<void> {
   $('status').textContent = `Loading ${name}…`;
-  try { state.asset = await loadFixture(name); state.fixture = name; updateGeometry(); }
-  catch (error) { state.asset = null; $('status').textContent = `Fixture error: ${error}`; }
+  try { state.asset = await loadScene(name); state.fixture = name; updateGeometry(); }
+  catch (error) { state.asset = null; $('status').textContent = `Scene error: ${error}`; }
 }
-fixtureSelect.addEventListener('change', () => void selectFixture(fixtureSelect.value as FixtureName));
+fixtureSelect.addEventListener('change', () => void selectFixture(fixtureSelect.value as SceneName));
 $<HTMLSelectElement>('projection').addEventListener('change', event => { state.projection = (event.target as HTMLSelectElement).value as typeof state.projection; updateGeometry(); });
 for (const key of ['tau', 'delta'] as const) {
   const slider = $<HTMLInputElement>(key);

@@ -2,6 +2,8 @@ import type { Vec4 } from './math4d';
 
 export const FIXTURES = ['stationary-point', 'constant-velocity-x', 'constant-acceleration-x'] as const;
 export type FixtureName = typeof FIXTURES[number];
+export const SCENES = [...FIXTURES, 'metronome'] as const;
+export type SceneName = typeof SCENES[number];
 const FIELD_FLAGS = ['point_id', 'track_id', 'rgb', 'alpha', 'confidence', 'frame_index', 'source_time_seconds'] as const;
 const HEADER_SIZE = 24;
 const STRIDE = 40;
@@ -19,6 +21,27 @@ export interface Asset {
   samples: Sample[];
   metadata: Record<string, unknown>;
   flags: number;
+}
+
+/** Join observations by stable track identity, regardless of asset record order. */
+export function trajectorySegments(samples: Sample[]): [number, number][] {
+  const byTrack = new Map<number, number[]>();
+  samples.forEach((sample, index) => {
+    if (sample.trackId < 0) return;
+    const indices = byTrack.get(sample.trackId) ?? [];
+    indices.push(index);
+    byTrack.set(sample.trackId, indices);
+  });
+  const segments: [number, number][] = [];
+  for (const indices of byTrack.values()) {
+    indices.sort((a, b) => samples[a].frameIndex - samples[b].frameIndex);
+    for (let i = 1; i < indices.length; i++) {
+      const previous = indices[i - 1], current = indices[i];
+      if (samples[current].frameIndex === samples[previous].frameIndex + 1)
+        segments.push([previous, current]);
+    }
+  }
+  return segments;
 }
 
 function object(value: unknown, label: string): Record<string, unknown> {
@@ -95,9 +118,11 @@ export function parseAsset(buffer: ArrayBuffer, metadataInput: unknown): Asset {
   return { samples, metadata, flags };
 }
 
-export async function loadFixture(name: FixtureName): Promise<Asset> {
+export async function loadScene(name: SceneName): Promise<Asset> {
   const base = `${import.meta.env.BASE_URL}examples/${name}`;
   const [binary, meta] = await Promise.all([fetch(`${base}/scene.4dv`), fetch(`${base}/scene_metadata.json`)]);
-  if (!binary.ok || !meta.ok) throw new Error(`Failed to load fixture ${name}`);
+  if (!binary.ok || !meta.ok) throw new Error(`Failed to load scene ${name}`);
   return parseAsset(await binary.arrayBuffer(), await meta.json());
 }
+
+export const loadFixture = (name: FixtureName): Promise<Asset> => loadScene(name);

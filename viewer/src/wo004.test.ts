@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { applyRotation, compose, PLANES, projectOrthographic, projectPerspective, rotation, sourceTimeSlice, type Mat4, type Vec4 } from './math4d';
-import { parseAsset, FIXTURES } from './assets';
+import { parseAsset, FIXTURES, trajectorySegments } from './assets';
 import { generateTesseract } from './tesseract';
 
 const reference = JSON.parse(readFileSync(new URL('../../examples/math-parity/reference-cases.json', import.meta.url), 'utf8'));
@@ -61,6 +61,17 @@ describe('Python analytical parity', () => {
 });
 
 describe('canonical fixtures and geometry', () => {
+  it('connects frame-major multi-track records without bridging missing observations', () => {
+    const seed = parseAsset(buffer(bytes('stationary-point')), meta('stationary-point')).samples[0];
+    const samples = [
+      { ...seed, trackId: 1, frameIndex: 0 },
+      { ...seed, trackId: 2, frameIndex: 0 },
+      { ...seed, trackId: 1, frameIndex: 1 },
+      { ...seed, trackId: 2, frameIndex: 2 },
+      { ...seed, trackId: 1, frameIndex: 2 },
+    ];
+    expect(trajectorySegments(samples)).toEqual([[0, 2], [2, 4]]);
+  });
   it('has exactly the canonical tesseract topology', () => {
     const { vertices, edges } = generateTesseract();
     expect(vertices).toHaveLength(16); expect(edges).toHaveLength(32);
