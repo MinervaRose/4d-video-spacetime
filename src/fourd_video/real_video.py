@@ -15,11 +15,11 @@ import numpy as np
 
 from fourd_video.assets import COORDINATE_SYSTEM, Asset, Sample, validate_asset
 
-SOURCE_SHA256 = "dc8e1e2c3e15d121e7ba5e47c6d58cca22e1fe78dba538372df7fcd30e63fa63"
-ORIGINAL_SHA256 = "0b8e92cd7978557aa37250bed98f0c071302f42c42a6c87e92d2d22ac3ce30cd"
+SOURCE_SHA256 = "eeed18c4fc74520b7b54759edccfa340743b27aff49660895416d1f5b12ad64a"
+ORIGINAL_SHA256 = "bc232f1c41734f30242cca1d107712790f4255f3ab004982939e8e18c5b67cfa"
 SOURCE_WIDTH = 1920
 SOURCE_HEIGHT = 1080
-ROI = (620, 80, 1230, 1010)  # Human approved; never inferred or tightened.
+ROI = (620, 20, 1160, 980)  # Human approved; never inferred or tightened.
 
 
 @dataclass(frozen=True)
@@ -295,7 +295,7 @@ def construct_asset(
     }
     metadata = {
         "asset_spec_version": "1.0",
-        "scene_id": "metronome",
+        "scene_id": "grundig",
         "record_count": len(samples),
         "coordinate_order": ["x", "y", "z", "t"],
         "coordinate_system": dict(COORDINATE_SYSTEM),
@@ -314,22 +314,38 @@ def construct_asset(
             "filename": "source.webm",
             "width": SOURCE_WIDTH,
             "height": SOURCE_HEIGHT,
-            "original_title": "Metronome.webm",
+            "original_title": "Grundig Tele Pilot Fernsehfernbedienung.webm",
+            "original_filename": "Grundig_Tele_Pilot_Fernsehfernbedienung.webm",
+            "original_container": "WebM",
+            "original_video_codec": "VP8",
             "original_sha256": ORIGINAL_SHA256,
             "derivative_sha256": SOURCE_SHA256,
-            "derivative_container_duration_seconds": 4.021,
+            "derivative_container_duration_seconds": 3.003,
+            "derivative_codec": "VP9",
+            "derivative_average_frame_rate": "24000/1001",
+            "human_selected_interval_seconds_approx": [23, 26],
             "trim_ffmpeg_version": "9.0.2-full_build-www.gyan.dev",
             "trim_command": (
-                'ffmpeg -i "$HOME\\Downloads\\Metronome.webm" -t 4 -c copy '
-                '"$HOME\\Downloads\\metronome-wo005-0000-0004.webm"'
+                'ffmpeg -y -i "$HOME\\Downloads\\'
+                'Grundig_Tele_Pilot_Fernsehfernbedienung.webm" '
+                '-ss 23 -t 3 -an -c:v libvpx-vp9 -crf 15 -b:v 0 '
+                '"$HOME\\Downloads\\grundig-wo005-0023-0026.webm"'
             ),
+            "audio_removed": True,
             "audio_used": False,
             "sampled_frame_count": count,
             "sampled_frame_indices": indices.astype(int).tolist(),
             "source_sha256": SOURCE_SHA256,
-            "source_url": "https://commons.wikimedia.org/wiki/File:Metronome.webm",
-            "creator": "Daniel Eriksson",
-            "license": "CC BY 4.0",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Grundig_Tele_Pilot_Fernsehfernbedienung.webm",
+            "description": (
+                "Turntable video of a Grundig Telepilot 8 television remote, "
+                "made in Germany by Grundig in 1977."
+            ),
+            "creator": "Maximilian Schönherr",
+            "source_date": "2018-07-29",
+            "source_credit": "Own work",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
         },
         "provenance": {
             **provenance,

@@ -2,7 +2,7 @@ import type { Vec4 } from './math4d';
 
 export const FIXTURES = ['stationary-point', 'constant-velocity-x', 'constant-acceleration-x'] as const;
 export type FixtureName = typeof FIXTURES[number];
-export const SCENES = [...FIXTURES, 'metronome'] as const;
+export const SCENES = [...FIXTURES, 'grundig'] as const;
 export type SceneName = typeof SCENES[number];
 const FIELD_FLAGS = ['point_id', 'track_id', 'rgb', 'alpha', 'confidence', 'frame_index', 'source_time_seconds'] as const;
 const HEADER_SIZE = 24;

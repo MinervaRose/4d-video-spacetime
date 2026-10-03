@@ -1,6 +1,7 @@
 """WO-005 tests use observations, never synthetic substitutes for model inference."""
 
 import hashlib
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -21,6 +22,10 @@ from fourd_video.real_video import (
 
 
 def test_locked_source_and_query_grid(tmp_path):
+    approved = Path(__file__).resolve().parents[1] / "examples/real/grundig/source.webm"
+    assert verify_source(approved) == (
+        "eeed18c4fc74520b7b54759edccfa340743b27aff49660895416d1f5b12ad64a"
+    )
     path = tmp_path / "source.webm"
     path.write_bytes(b"wrong source")
     with pytest.raises(ValueError, match="SHA-256"):
@@ -29,7 +34,7 @@ def test_locked_source_and_query_grid(tmp_path):
     assert grid.shape == (651, 2)
     assert tuple(grid[0]) == ROI[:2]
     assert tuple(grid[-1]) == ROI[2:]
-    assert tuple(grid[21]) == (620, 111)
+    assert tuple(grid[21]) == (620, 52)
 
 
 def test_image_axes_and_actual_time():
@@ -104,6 +109,11 @@ def test_asset_retains_track_ids_time_and_gaps(tmp_path):
     write_asset(asset, tmp_path)
     restored = read_asset(tmp_path)
     assert len(restored.samples) == 5
+    assert restored.metadata["scene_id"] == "grundig"
+    assert restored.metadata["source"]["derivative_sha256"] == (
+        "eeed18c4fc74520b7b54759edccfa340743b27aff49660895416d1f5b12ad64a"
+    )
+    assert restored.metadata["source"]["license"] == "CC BY-SA 4.0"
     assert restored.metadata["provenance"]["roi_source_pixels"] == list(ROI)
     for line in (tmp_path / "checksums.sha256").read_text().splitlines():
         digest, name = line.split("  ")

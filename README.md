@@ -16,8 +16,9 @@ WO-001 establishes the repository foundation. WO-002 adds three deterministic
 WO-003 validates the Python 4D mathematics. WO-004 adds an experimental browser
 viewer for those synthetic assets, with a canonical tesseract, six 4D rotations,
 projection modes, and source-time slicing. WO-005 has a deterministic real-video
-transformation module and a Colab workbench under implementation. The real
-TAPIR/depth inference and feasibility decision have not yet been completed.
+transformation module and a Colab workbench. The metronome pilot was rejected
+at human review; the approved Grundig source awaits its own inference and
+feasibility decision.
 
 ## Architecture
 
