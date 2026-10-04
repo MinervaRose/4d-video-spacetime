@@ -2,8 +2,9 @@
 
 ## Status
 
-Approved for implementation. This document defines the locked implementation
-and acceptance scope; WO-006 has not yet been implemented.
+Completed. The locked implementation contract and acceptance scope below are
+preserved as originally approved; the outcome is recorded in the result and
+acceptance review at the end of this document.
 
 ## Purpose
 
@@ -126,3 +127,47 @@ redesign, and unrelated viewer features are outside this work order.
 3. The reviewed media is reproducibly available in development and the static
    build, with no second tracked copy.
 4. Synthetic viewer behaviour is unaffected.
+
+## Result and acceptance review
+
+WO-006 was implemented on branch `dev/wo-006-source-reference-viewer`.
+Scene `grundig` now displays a compact source-reference panel beside the 4D
+visualization. The panel uses the exact reviewed derivative,
+`examples/real/grundig/source.webm`, whose canonical SHA-256 is
+`eeed18c4fc74520b7b54759edccfa340743b27aff49660895416d1f5b12ad64a`.
+The production build emitted WebM bytes with the same SHA-256. No second
+tracked source-video copy was added under `viewer/public`.
+
+`tau` continues to control the existing normalized source-time slice. The
+source-reference panel selects the nearest decoded source-frame timestamp.
+Browser acceptance checks verified these selected timestamps:
+
+| `tau` | Selected decoded source-frame timestamp |
+| --- | --- |
+| -1.00 | 0.042 s |
+| 0.00 | 1.502 s |
+| +1.00 | 2.961 s |
+
+The visible source image changed appropriately at those positions. Reset
+returned `tau` to 0.00 and the source reference to 1.502 s. Switching to a
+synthetic fixture hid the source-reference panel; switching back to Grundig
+restored it correctly. Narrow-browser responsive behavior remained usable,
+and synthetic scenes remained unchanged. Video playback does not drive `tau`.
+The 4D mathematics, projection, source-time slicing, data, reviewed asset,
+and scientific pipeline were not changed by WO-006.
+
+Verification completed: 21 viewer tests passed, the production build passed,
+`git diff --check` passed, and manual browser acceptance checks passed.
+
+### Presentation-only follow-up within the same branch
+
+- The temporary "WO-005 feasibility viewer" identity was replaced by
+  "INTERACTIVE 4D VIEWER"; "Video as Spacetime" remains the main title.
+- "Sabrina Palis · 2026" is visibly credited.
+- The viewer received a stronger purple-to-navy visual identity; controls and
+  source-reference presentation were restyled, and the tesseract chamber
+  stroke was made more visible.
+- Amber trajectory semantics were preserved. These presentation changes did
+  not alter mathematical or behavioral logic.
+
+**Final decision:** WO-006 passes its acceptance criteria.
