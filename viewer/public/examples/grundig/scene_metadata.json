@@ -1,0 +1,250 @@
+{
+  "asset_spec_version": "1.0",
+  "coordinate_order": [
+    "x",
+    "y",
+    "z",
+    "t"
+  ],
+  "coordinate_system": {
+    "spatial_handedness": "right-handed",
+    "t": "increasing_source_time",
+    "x": "right",
+    "y": "up",
+    "z": "toward_viewer_before_3d_camera"
+  },
+  "created_utc": "2026-10-03T15:35:10Z",
+  "fields": {
+    "alpha": false,
+    "confidence": false,
+    "frame_index": true,
+    "point_id": true,
+    "rgb": false,
+    "source_time_seconds": true,
+    "track_id": true
+  },
+  "normalization": {
+    "spatial": {
+      "applied": true,
+      "center_original": [
+        -0.138991585233786,
+        0.13415175070732316,
+        -0.5215765492866375
+      ],
+      "final_max": [
+        0.4015896443272014,
+        0.689284678654218,
+        1.0
+      ],
+      "final_min": [
+        -0.30493371687425563,
+        -0.7753900186527088,
+        -0.34031100999389746
+      ],
+      "method": "sample-mean-and-uniform-max-abs",
+      "original_units": "normalized-image-and-relative-depth",
+      "outlier_policy": "none",
+      "raw_max": [
+        0.36453005472819,
+        0.998391545481152,
+        0.7322447259246423
+      ],
+      "raw_min": [
+        -0.5213239669799805,
+        -0.8380487512659143,
+        -0.9482657338056246
+      ],
+      "scale_factor": 0.7975618373770945,
+      "target_extent": [
+        -1.0,
+        1.0
+      ]
+    },
+    "time": {
+      "applied": true,
+      "source_max_seconds": 2.961,
+      "source_min_seconds": 0.042,
+      "target_max": 1.0,
+      "target_min": -1.0
+    }
+  },
+  "provenance": {
+    "colab_notebook": "notebooks/wo-005-real-video-feasibility.ipynb",
+    "coordinate_embedding": "camera-relative-depth-augmented-image-space",
+    "depth_sampling": "bilinear-pixel-centre-mapping",
+    "frame_decoding": "OpenCV sequential RGB; FFprobe best_effort_timestamp_time",
+    "git_commit": "0b8c9f57d425075097ebb47c160b19fd331f2e8b",
+    "known_nondeterminism": "GPU model inference is not claimed bit-for-bit deterministic",
+    "pipeline_version": "wo-005",
+    "query_grid": {
+      "columns": 21,
+      "rows": 31
+    },
+    "random_seed": 0,
+    "reconstruction_backend": {
+      "checkpoint": "video_depth_anything_vits.pth",
+      "checkpoint_revision": "256875362cff76724b920335dfb4b29dd611f66e",
+      "checkpoint_sha256": "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609",
+      "checkpoint_url": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small/resolve/256875362cff76724b920335dfb4b29dd611f66e/video_depth_anything_vits.pth",
+      "device": "Tesla T4",
+      "encoder": "vits",
+      "input_size": 518,
+      "metric": false,
+      "mode": "offline relative",
+      "name": "Video Depth Anything Small relative",
+      "precision": "FP16",
+      "repository": "https://github.com/DepthAnything/Video-Depth-Anything",
+      "revision": "4f5ae23172ba60fd7bc11ef671cca678842c7072",
+      "source_resize": [
+        960,
+        540
+      ]
+    },
+    "relative_depth_mapping": {
+      "constant_depth_maps_to_zero": false,
+      "larger_raw_is_nearer": true,
+      "method": "full-sequence-affine-inverse-depth",
+      "raw_max": 10.04698371887207,
+      "raw_min": 0.6447299122810364
+    },
+    "retention": {
+      "min_valid_fraction": 0.5,
+      "no_interpolation": true
+    },
+    "roi_source_pixels": [
+      620,
+      20,
+      1160,
+      980
+    ],
+    "semantic_review_status": "candidate_pending_human_review",
+    "software_versions": {
+      "numpy": "2.2.6",
+      "opencv": "4.14.0",
+      "python": "3.13.15 (main, Aug  6 2026, 11:06:22) [GCC 13.3.0]",
+      "torch": "2.11.0+cu130"
+    },
+    "tracking_backend": {
+      "checkpoint": "tapir_checkpoint_panning.pt",
+      "checkpoint_sha256": "628611c656b3bd65d4a70fbf5526b62afe82d1b085ce6044685287fb78509daa",
+      "checkpoint_url": "https://storage.googleapis.com/dm-tapnet/tapir_checkpoint_panning.pt",
+      "inference_resolution": [
+        512,
+        288
+      ],
+      "name": "TAPIR standard offline PyTorch",
+      "query_frame": 0,
+      "repository": "https://github.com/google-deepmind/tapnet",
+      "revision": "c2cbab81cc06092b5f05bfe2da7bfec54e2079c9",
+      "visibility_rule": "(1-sigmoid(occlusion))*(1-sigmoid(expected_dist))>0.5"
+    },
+    "xy_formula": "x=2u/1920-1; y=1-2v/1080"
+  },
+  "record_count": 22408,
+  "scene_id": "grundig",
+  "source": {
+    "audio_removed": true,
+    "audio_used": false,
+    "creator": "Maximilian Sch\u00f6nherr",
+    "derivative_average_frame_rate": "24000/1001",
+    "derivative_codec": "VP9",
+    "derivative_container_duration_seconds": 3.003,
+    "derivative_sha256": "eeed18c4fc74520b7b54759edccfa340743b27aff49660895416d1f5b12ad64a",
+    "description": "Turntable video of a Grundig Telepilot 8 television remote, made in Germany by Grundig in 1977.",
+    "filename": "source.webm",
+    "height": 1080,
+    "human_selected_interval_seconds_approx": [
+      23,
+      26
+    ],
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "original_container": "WebM",
+    "original_filename": "Grundig_Tele_Pilot_Fernsehfernbedienung.webm",
+    "original_sha256": "bc232f1c41734f30242cca1d107712790f4255f3ab004982939e8e18c5b67cfa",
+    "original_title": "Grundig Tele Pilot Fernsehfernbedienung.webm",
+    "original_video_codec": "VP8",
+    "sampled_frame_count": 71,
+    "sampled_frame_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70
+    ],
+    "source_credit": "Own work",
+    "source_date": "2018-07-29",
+    "source_sha256": "eeed18c4fc74520b7b54759edccfa340743b27aff49660895416d1f5b12ad64a",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Grundig_Tele_Pilot_Fernsehfernbedienung.webm",
+    "trim_command": "ffmpeg -y -i \"$HOME\\Downloads\\Grundig_Tele_Pilot_Fernsehfernbedienung.webm\" -ss 23 -t 3 -an -c:v libvpx-vp9 -crf 15 -b:v 0 \"$HOME\\Downloads\\grundig-wo005-0023-0026.webm\"",
+    "trim_ffmpeg_version": "9.0.2-full_build-www.gyan.dev",
+    "type": "video",
+    "width": 1920
+  }
+}
