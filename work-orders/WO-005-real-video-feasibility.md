@@ -2,9 +2,22 @@
 
 ## Status
 
-Implementation-ready after human review.
+Completed; the real-video feasibility gate passed with documented limitations.
 
 This work order locks the first real-video source and the first tracking/depth backend pair. It remains a feasibility gate. It does not claim general monocular 4D reconstruction.
+
+---
+
+## Result and decision (after execution and human review)
+
+The Grundig Colab run was completed, and the real-video candidate was inspected
+in the browser viewer. WO-005 passed the real-video feasibility gate with
+documented limitations. These include relative-depth temporal drift and local
+tracking/depth failures. The result is a camera-relative, depth-augmented
+image-space representation; it does not establish metric 3D, world-space
+reconstruction, or physical spacetime. See the
+[Grundig human review](../examples/real/grundig/HUMAN-REVIEW.md) for the
+detailed evidence and decision.
 
 ---
 
