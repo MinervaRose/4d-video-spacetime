@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SCENES, loadScene, trajectorySegments, type Asset, type SceneName } from './assets';
 import { applyRotation, compose, PLANES, projectOrthographic, projectPerspective, rotation, sourceTimeSlice, type Plane, type Vec3, type Vec4 } from './math4d';
 import { generateTesseract } from './tesseract';
+import sourceVideoUrl from '../../examples/real/grundig/source.webm?url';
+import { nearestFrameTime, sourceReferenceTiming, sourceTimeFromTau } from './source-reference';
 import './style.css';
 
 const app = document.querySelector<HTMLElement>('#app');
@@ -14,6 +16,37 @@ const $ = <T extends HTMLElement>(id: string): T => {
   return element as T;
 };
 const mount = $<HTMLDivElement>('canvas');
+const referencePanel = document.createElement('section');
+referencePanel.className = 'source-reference';
+referencePanel.hidden = true;
+referencePanel.setAttribute('aria-label', 'Grundig source reference');
+referencePanel.innerHTML = `<h2>Source reference</h2><video preload="metadata" playsinline aria-label="Paused Grundig source video"></video><p>Selected decoded source-frame timestamp: <output>—</output></p><p class="source-error" role="status"></p><p class="source-credit">Maximilian Schönherr · <a href="https://commons.wikimedia.org/wiki/File:Grundig_Tele_Pilot_Fernsehfernbedienung.webm" target="_blank" rel="noopener noreferrer">Commons source</a>. Trimmed and re-encoded derivative; audio removed. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. The repository MIT license does not cover this media.</p>`;
+mount.after(referencePanel);
+const sourceVideo = referencePanel.querySelector('video')!;
+const sourceTime = referencePanel.querySelector('output')!;
+const sourceError = referencePanel.querySelector<HTMLElement>('.source-error')!;
+let sourceTiming: ReturnType<typeof sourceReferenceTiming> | null = null;
+let sceneRequest = 0;
+function seekSourceReference(): void {
+  if (!sourceTiming || state.fixture !== 'grundig') return;
+  const target = sourceTimeFromTau(state.tau, sourceTiming.range);
+  const selected = nearestFrameTime(sourceTiming.frames, target);
+  sourceTime.value = `${selected.toFixed(3)} s`;
+  if (sourceVideo.error) return;
+  if (sourceVideo.readyState < HTMLMediaElement.HAVE_METADATA) return;
+  try {
+    sourceVideo.pause();
+    sourceVideo.currentTime = selected;
+    sourceError.textContent = '';
+  } catch {
+    sourceError.textContent = 'Could not seek the source video. The 4D view is still available.';
+  }
+}
+sourceVideo.addEventListener('loadedmetadata', seekSourceReference);
+sourceVideo.addEventListener('error', () => {
+  if (state.fixture === 'grundig') sourceError.textContent = 'Could not load the source video. The 4D view is still available.';
+});
+sourceVideo.addEventListener('playing', () => sourceVideo.pause());
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setClearColor(0x101925);
@@ -96,15 +129,44 @@ function updateGeometry(): void {
   }
 }
 async function selectFixture(name: SceneName): Promise<void> {
+  const request = ++sceneRequest;
+  state.fixture = name;
+  state.asset = null;
+  sourceTiming = null;
+  referencePanel.hidden = name !== 'grundig';
+  sourceTime.value = '—';
+  sourceError.textContent = name === 'grundig' ? 'Loading source reference…' : '';
+  try {
+    sourceVideo.pause();
+    if (name === 'grundig') sourceVideo.src = sourceVideoUrl;
+    else sourceVideo.removeAttribute('src');
+    sourceVideo.load();
+  } catch {
+    if (name === 'grundig') sourceError.textContent = 'Could not load the source video. The 4D view is still available.';
+  }
+  resize();
   $('status').textContent = `Loading ${name}…`;
-  try { state.asset = await loadScene(name); state.fixture = name; updateGeometry(); }
-  catch (error) { state.asset = null; $('status').textContent = `Scene error: ${error}`; }
+  try {
+    const asset = await loadScene(name);
+    if (request !== sceneRequest) return;
+    state.asset = asset;
+    if (name === 'grundig') {
+      try { sourceTiming = sourceReferenceTiming(asset); seekSourceReference(); }
+      catch (error) { sourceError.textContent = `Source reference timing unavailable: ${error}`; }
+    }
+    updateGeometry();
+  } catch (error) {
+    if (request !== sceneRequest) return;
+    state.asset = null;
+    $('status').textContent = `Scene error: ${error}`;
+    if (name === 'grundig') sourceError.textContent = 'Source reference timing unavailable because the scene did not load.';
+  }
 }
 fixtureSelect.addEventListener('change', () => void selectFixture(fixtureSelect.value as SceneName));
 $<HTMLSelectElement>('projection').addEventListener('change', event => { state.projection = (event.target as HTMLSelectElement).value as typeof state.projection; updateGeometry(); });
 for (const key of ['tau', 'delta'] as const) {
   const slider = $<HTMLInputElement>(key);
-  slider.addEventListener('input', () => { state[key] = Number(slider.value); $<HTMLOutputElement>(`${key}-value`).value = state[key].toFixed(2); updateGeometry(); });
+  slider.addEventListener('input', () => { state[key] = Number(slider.value); $<HTMLOutputElement>(`${key}-value`).value = state[key].toFixed(2); updateGeometry(); if (key === 'tau') seekSourceReference(); });
 }
 $<HTMLButtonElement>('reset').addEventListener('click', () => {
   for (const plane of PLANES) { state.angles[plane] = 0; $<HTMLInputElement>(`angle-${plane}`).value = '0'; $<HTMLOutputElement>(`value-${plane}`).value = '0°'; }
@@ -112,7 +174,7 @@ $<HTMLButtonElement>('reset').addEventListener('click', () => {
   state.tau = 0; state.delta = 1;
   $<HTMLInputElement>('tau').value = '0'; $<HTMLInputElement>('delta').value = '1';
   $<HTMLOutputElement>('tau-value').value = '0.00'; $<HTMLOutputElement>('delta-value').value = '1.00';
-  camera.position.copy(defaultCamera); controls.target.set(0, 0, 0); controls.update(); updateGeometry();
+  camera.position.copy(defaultCamera); controls.target.set(0, 0, 0); controls.update(); updateGeometry(); seekSourceReference();
 });
 function resize(): void { renderer.setSize(mount.clientWidth, mount.clientHeight, false); camera.aspect = mount.clientWidth / mount.clientHeight; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(mount);
