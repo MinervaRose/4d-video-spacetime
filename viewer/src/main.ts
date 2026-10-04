@@ -61,7 +61,7 @@ const tesseract = generateTesseract();
 const chamberGeometry = new THREE.BufferGeometry();
 const lineGeometry = new THREE.BufferGeometry();
 const pointGeometry = new THREE.BufferGeometry();
-scene.add(new THREE.LineSegments(chamberGeometry, new THREE.LineBasicMaterial({ color: 0x6a91b1, transparent: true, opacity: 0.57 })),
+scene.add(new THREE.LineSegments(chamberGeometry, new THREE.LineBasicMaterial({ color: 0xe0efff, transparent: true, opacity: 0.92 })),
   new THREE.LineSegments(lineGeometry, new THREE.LineBasicMaterial({ color: 0xffb66b })),
   new THREE.Points(pointGeometry, new THREE.PointsMaterial({ color: 0xffd6a5, size: 0.048 })));
 const state: { fixture: SceneName; projection: 'perspective' | 'orthographic'; angles: Record<Plane, number>; tau: number; delta: number; asset: Asset | null } = {
