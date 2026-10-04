@@ -2,9 +2,22 @@
 
 ## Status
 
-Implementation-ready after human review.
+Completed; the real-video feasibility gate passed with documented limitations.
 
 This work order locks the first real-video source and the first tracking/depth backend pair. It remains a feasibility gate. It does not claim general monocular 4D reconstruction.
+
+---
+
+## Result and decision (after execution and human review)
+
+The Grundig Colab run was completed, and the real-video candidate was inspected
+in the browser viewer. WO-005 passed the real-video feasibility gate with
+documented limitations. These include relative-depth temporal drift and local
+tracking/depth failures. The result is a camera-relative, depth-augmented
+image-space representation; it does not establish metric 3D, world-space
+reconstruction, or physical spacetime. See the
+[Grundig human review](../examples/real/grundig/HUMAN-REVIEW.md) for the
+detailed evidence and decision.
 
 ---
 
@@ -48,69 +61,73 @@ WO-005 tests the next uncertainty:
 Use exactly:
 
 ```text
-examples/real/metronome/source.webm
+examples/real/grundig/source.webm
 ```
 
-This is a stream-copy temporal derivative of the Wikimedia Commons file:
+This is a temporally trimmed, intentionally VP9-re-encoded derivative of the Wikimedia Commons file:
 
 ```text
-Metronome.webm
+Grundig Tele Pilot Fernsehfernbedienung.webm
 ```
 
 Source page:
 
 ```text
-https://commons.wikimedia.org/wiki/File:Metronome.webm
+https://commons.wikimedia.org/wiki/File:Grundig_Tele_Pilot_Fernsehfernbedienung.webm
 ```
 
 The Commons source is:
 
-- description: mechanical metronome produced by Nikko, ticking at 96 beats per minute;
-- creator: Daniel Eriksson;
-- date: 20 August 2020;
+- description: turntable video of a Grundig Telepilot 8 television remote, made in Germany by Grundig in 1977;
+- creator: Maximilian Schönherr;
+- date: 29 July 2018;
 - source: uploader's own work;
-- license: Creative Commons Attribution 4.0 International, CC BY 4.0;
+- license: Creative Commons Attribution-ShareAlike 4.0 International, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/;
 - original resolution: 1920 × 1080;
-- original container: WebM.
+- original video codec: VP8;
+- original container: WebM;
+- original downloaded file: `Grundig_Tele_Pilot_Fernsehfernbedienung.webm`.
 
 ### Original-source checksum
 
 The locally downloaded untouched Commons source had SHA-256:
 
 ```text
-0B8E92CD7978557AA37250BED98F0C071302F42C42A6C87E92D2D22AC3CE30CD
+BC232F1C41734F30242CCA1D107712790F4255F3AB004982939E8E18C5B67CFA
 ```
 
-The full original is retained outside the repository and is not required to be committed.
+The full original is not committed to the repository.
 
 ### WO-005 derivative
 
-The experimental source was created from the beginning of the original using FFmpeg stream copy:
+The human selected approximately 23 s to 26 s of the original. The approved derivative was intentionally re-encoded to VP9 and had audio removed:
 
 ```powershell
-ffmpeg -i "$HOME\Downloads\Metronome.webm" -t 4 -c copy "$HOME\Downloads\metronome-wo005-0000-0004.webm"
+$src = "$HOME\Downloads\Grundig_Tele_Pilot_Fernsehfernbedienung.webm"
+$out = "$HOME\Downloads\grundig-wo005-0023-0026.webm"
+ffmpeg -y -i $src -ss 23 -t 3 -an -c:v libvpx-vp9 -crf 15 -b:v 0 $out
 ```
 
-No video or audio re-encoding was requested.
+The first stream-copy seeking attempt produced an incorrect 4.670 s derivative because of keyframe alignment and was rejected.
 
 Observed derivative duration:
 
 ```text
-4.021 s
+3.003000 s
 ```
 
-The duration is intentionally recorded as observed rather than described as exactly 4.000 s.
+The observed derivative is VP9, 1920 × 1080, at average frame rate 24000/1001. The duration is recorded as observed rather than described as exactly 3.000 s.
 
 The derivative was copied into the repository as:
 
 ```text
-examples/real/metronome/source.webm
+examples/real/grundig/source.webm
 ```
 
 Its SHA-256 is:
 
 ```text
-DC8E1E2C3E15D121E7BA5E47C6D58CCA22E1FE78DBA538372DF7FCD30E63FA63
+EEED18C4FC74520B7B54759EDCCFA340743B27AFF49660895416D1F5B12AD64A
 ```
 
 The local trim was performed with:
@@ -119,7 +136,11 @@ The local trim was performed with:
 FFmpeg 9.0.2-full_build-www.gyan.dev
 ```
 
-The audio stream may remain in the source file but is not part of the scientific pipeline.
+Audio was removed from the derivative and is not part of the scientific pipeline.
+
+### Rejected source pilot
+
+The earlier metronome pilot executed the pipeline successfully, but TAPIR did not recover a defensible coherent periodic pendulum trajectory. Stationary regions showed noticeable relative-depth drift. The human feasibility gate rejected that source; it is not the approved WO-005 scene.
 
 ### Tracking backend
 
@@ -230,25 +251,26 @@ The committed derivative `source.webm` is third-party media.
 It remains attributable to:
 
 ```text
-Daniel Eriksson
-CC BY 4.0
-https://commons.wikimedia.org/wiki/File:Metronome.webm
+Maximilian Schönherr
+CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Grundig_Tele_Pilot_Fernsehfernbedienung.webm
+https://creativecommons.org/licenses/by-sa/4.0/
 ```
 
 The derivative must not be presented as MIT-licensed project-owned media.
 
-At minimum, `examples/real/metronome/README.md` must state:
+At minimum, `examples/real/grundig/README.md` must state:
 
 - original title;
 - author;
 - Commons source URL;
-- CC BY 4.0 license;
-- that the file was temporally trimmed;
+- CC BY-SA 4.0 license and license URL;
+- that the file was temporally trimmed, intentionally re-encoded to VP9, and had audio removed;
 - original SHA-256;
 - derivative SHA-256;
 - trim command;
 - observed derivative duration;
-- that the audio is unused by the research pipeline.
+- that audio was removed and is unused by the research pipeline.
 
 Do not invent missing acquisition metadata.
 
@@ -308,7 +330,7 @@ Map the earliest retained source timestamp to `-1` and the latest retained sourc
 
 Preserve `source_time_seconds` in the canonical asset.
 
-Do not describe the clip duration as exactly 4.000 seconds. Use the actual decoded timing.
+Do not describe the clip duration as exactly 3.000 seconds. Use the actual decoded timing.
 
 ---
 
@@ -322,7 +344,7 @@ The objective is stable, inspectable trajectories, not maximum point density.
 
 The notebook must display the first decoded frame before query generation.
 
-The metronome tracking region must be represented by explicit pixel coordinates and recorded in experiment metadata.
+The human-approved Grundig tracking region is `(620, 20, 1160, 980)` in top-left-origin source raster coordinates. Record it in experiment metadata; do not tighten or infer a different ROI.
 
 If a human-approved ROI has not yet been supplied, do not silently guess one and treat it as canonical.
 
@@ -339,10 +361,9 @@ The following must be recorded:
 - visibility/occlusion rule;
 - any confidence or quality threshold.
 
-The ROI should include both:
+The ROI includes:
 
-- moving metronome structure, especially the pendulum/arm where practical;
-- stable metronome body structure useful as an internal stationary reference.
+- the full remote with margin for its turntable rotation.
 
 A small number of clearly documented background-control points may be used for diagnostics if useful, but they are not required in the canonical exported scene.
 
@@ -506,10 +527,10 @@ Do not clip, smooth, or normalize away temporal instability without recording th
 
 ## 13. Canonical asset export
 
-Export the successful real-video representation to:
+Export a candidate real-video representation to:
 
 ```text
-examples/real/metronome/
+examples/real/grundig/
 ```
 
 The scene package should contain at minimum:
@@ -649,18 +670,18 @@ At minimum report:
 - coordinate ranges after scene normalization;
 - missing/invalid track-depth sample count;
 - filtering thresholds;
-- stationary-reference behaviour;
-- moving-pendulum behaviour.
+- stationary-background/reference behaviour;
+- remote-track coherence during turntable rotation.
 
-### Metronome-specific sanity check
+### Grundig-specific sanity check
 
-The camera is expected to remain fixed and the metronome body is largely stationary while the pendulum/arm moves periodically.
+Inspect visible track IDs on the remote and stationary background/reference regions. A query ID is not a semantic label; select IDs by viewing the source frames and tracked paths.
 
 The diagnostics should therefore inspect whether:
 
-- stable body/background points remain comparatively stable in `x`, `y`, and relative `z`;
-- pendulum-associated trajectories show periodic lateral/arc-like motion;
-- the relative-depth signal does not introduce large unexplained frame-to-frame oscillations across otherwise stationary structure.
+- remote tracks persist and move smoothly and coherently in a way consistent with rigid turntable rotation;
+- stationary background/reference tracks remain comparatively stable in `x`, `y`, and relative `z`;
+- the relative-depth signal does not introduce unexplained temporal drift on stationary regions.
 
 This is a controlled sanity check, not metric ground-truth validation.
 
@@ -674,7 +695,7 @@ The exported real-video asset must be loaded through the existing canonical asse
 
 Do not modify 4D mathematics to make the real result look better.
 
-Do not create special-case 4D transforms for the metronome.
+Do not create source-specific 4D transforms for the remote.
 
 The same:
 
@@ -698,7 +719,7 @@ WO-005 must make failures visible.
 Examples include:
 
 - insufficient persistent TAPIR tracks;
-- poor tracking on the thin pendulum arm;
+- fragmented or incoherent remote tracks during rotation;
 - excessive occlusion/visibility failure;
 - large relative-depth drift on stationary structure;
 - unstable relative-depth ordering;
@@ -722,7 +743,7 @@ Stop and request human review rather than broadening scope if:
 - model downloads are unexpectedly large for the chosen environment;
 - the selected Colab runtime cannot execute the approved Small model reasonably;
 - the approved ROI proves unsuitable;
-- TAPIR cannot retain enough meaningful metronome trajectories;
+- TAPIR cannot retain enough meaningful remote trajectories;
 - relative-depth semantics are too ambiguous to support a defensible `z` coordinate;
 - the Video Depth Anything signal is temporally unstable enough to undermine interpretation;
 - a second tracker or depth model would be required merely to obtain a presentable result;
@@ -737,7 +758,7 @@ Do not solve a failed feasibility experiment by quietly changing the research qu
 
 WO-005 does **not** include:
 
-- another source video;
+- another replacement or multiple canonical real-video sources;
 - multiple real-video examples;
 - benchmark datasets;
 - model training or fine-tuning;
@@ -824,9 +845,9 @@ The archived real `.4dv` result should be checksummed even if upstream inference
 
 WO-005 passes the feasibility gate only if all of the following are true:
 
-- `examples/real/metronome/source.webm` matches the locked SHA-256;
-- source authorship, URL, CC BY 4.0 license, and derivative history are documented;
-- exactly one controlled real source video has been processed;
+- `examples/real/grundig/source.webm` matches the locked SHA-256;
+- source authorship, URL, CC BY-SA 4.0 license, and derivative history are documented;
+- Grundig is the sole canonical real-video scene for this work order;
 - standard offline PyTorch TAPIR is used;
 - Video Depth Anything Small relative-depth mode is used;
 - exact upstream revisions/checkpoints are recorded;
@@ -841,13 +862,13 @@ WO-005 passes the feasibility gate only if all of the following are true:
 - the asset passes existing validation;
 - the existing viewer can load the asset through the canonical pathway;
 - the resulting trajectories are interpretable enough to inspect;
-- stationary-reference and pendulum-motion diagnostics are reported;
+- stationary-reference stability, remote rotation coherence, and relative-depth drift diagnostics are reported;
 - diagnostic evidence accompanies the visual result;
 - known limitations are stated;
 - no WO-003 mathematical convention was changed;
 - no asset-spec change was required.
 
-If these conditions cannot be met, the work order should stop with a documented feasibility result rather than fabricate success.
+Export alone produces only a candidate asset. The work order passes only after human semantic review confirms these conditions. If they cannot be met, stop with a documented feasibility result rather than fabricate success.
 
 ---
 
@@ -859,9 +880,9 @@ Human review must answer:
 
 1. Is the camera-relative real-video embedding scientifically interpretable enough to continue?
 2. Are TAPIR trajectories stable enough to justify calling them tracked or worldline-like structures?
-3. Is Video Depth Anything Small sufficiently temporally coherent on the fixed-camera metronome?
-4. Do stationary parts remain sufficiently stable to support the interpretation?
-5. Does the pendulum motion remain visibly meaningful after `(x, y, z, t)` construction?
+3. Is Video Depth Anything Small sufficiently temporally coherent on stationary regions?
+4. Do stationary background/reference tracks remain sufficiently stable to support the interpretation?
+5. Do persistent remote tracks show smooth coherent motion consistent with rigid turntable rotation after `(x, y, z, t)` construction?
 6. Does the existing 4D viewer reveal temporal structure rather than merely producing an attractive distortion?
 7. Should the next work order deepen this reconstruction path, simplify it, or change backend?
 
@@ -900,7 +921,7 @@ Then stop for human review.
 Wikimedia Commons source:
 
 ```text
-https://commons.wikimedia.org/wiki/File:Metronome.webm
+https://commons.wikimedia.org/wiki/File:Grundig_Tele_Pilot_Fernsehfernbedienung.webm
 ```
 
 Google DeepMind TAPNet / TAPIR:

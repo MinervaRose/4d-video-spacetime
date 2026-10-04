@@ -15,9 +15,15 @@ WO-001 establishes the repository foundation. WO-002 adds three deterministic
 [synthetic fixtures](examples/synthetic/README.md) and canonical v1 asset I/O.
 WO-003 validates the Python 4D mathematics. WO-004 adds an experimental browser
 viewer for those synthetic assets, with a canonical tesseract, six 4D rotations,
-projection modes, and source-time slicing. It is a research instrument for the
-visual decision gate. Real video reconstruction and the research notebook are
-not yet implemented.
+projection modes, and source-time slicing. WO-005 has a deterministic real-video
+transformation module and a Colab workbench. The metronome pilot was rejected
+at human review. The Grundig Colab run was completed, and its real-video
+candidate was inspected in the browser viewer. WO-005 passed the real-video
+feasibility gate with documented limitations, including relative-depth temporal
+drift and local tracking/depth failures. This camera-relative representation
+does not establish metric 3D, world-space reconstruction, or physical spacetime.
+See the [Grundig human review](examples/real/grundig/HUMAN-REVIEW.md) for the
+detailed decision.
 
 ## Architecture
 
