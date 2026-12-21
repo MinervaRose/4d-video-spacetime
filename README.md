@@ -240,11 +240,25 @@ Research software and experimental artefact. Repository: [MinervaRose/4d-video-s
 
 The current package manifests identify version `0.1.0`. Use the specific Git revision or release you consulted when citing this work. Machine-readable citation metadata is provided in [CITATION.cff](CITATION.cff); author and release metadata remain to be finalized before archival publication.
 
+If you use, adapt or build upon this research in an academic publication,
+educational resource or derivative project, please cite the original work
+and acknowledge Sabrina Palis as its author.
+
+Open science encourages the circulation of knowledge, while attribution
+recognises the intellectual and research contributions that made it possible.
+
 **Zenodo:** a deposit is planned. No DOI or publication record has yet been assigned. After a versioned release is archived, this section will link to the verified Zenodo record and version-specific DOI.
 
 ## Licensing and acknowledgements
 
-- **Research software:** [MIT](LICENSE).
+- **Research software:** [MIT License](LICENSE).
+- **Original research documentation and illustrations:** © 2026 Sabrina Palis.
+  Licensed under the [Creative Commons Attribution 4.0 International
+  License (CC BY 4.0)](LICENSE-CC-BY-4.0), where the author holds the
+  necessary rights. Reuse and adaptation, including commercial use,
+  are permitted with appropriate attribution, a link to the licence,
+  and an indication of any modifications. Third-party materials retain
+  their respective licences.
 - **Grundig source media:** [Grundig Tele Pilot Fernsehfernbedienung.webm](https://commons.wikimedia.org/wiki/File:Grundig_Tele_Pilot_Fernsehfernbedienung.webm), by Maximilian Schönherr (29 July 2018), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The included clip is a trimmed, re-encoded derivative with audio removed. See the [source documentation](examples/real/grundig/README.md) for exact processing and provenance. The MIT software licence does not relicense third-party media.
 - **Model backends:** TAPIR (TAPNet) and Video Depth Anything Small are external inference dependencies. Refer to the upstream terms identified in the [workbench](notebooks/wo-005-real-video-feasibility.ipynb); their checkpoints are not distributed here.
 - **AI assistance:** OpenAI Codex assisted implementation under the documented work-order process. ChatGPT assisted the editorial revision of this README and the generation of its data-driven illustrations. Research claims remain grounded in the documented experiments and human review.
