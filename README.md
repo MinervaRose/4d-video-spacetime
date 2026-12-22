@@ -229,7 +229,8 @@ The new README illustrations are generated from mathematical geometry and commit
 
 This project also serves as the first practical experiment in **MinervaRose Codex Labs** — an independent educational series exploring scientific and creative questions through Codex-assisted development.
 
-**Mission 01 · Can We See Time? Exploring Four Dimensions with Codex** is a companion step-by-step tutorial prepared for DEV Community (currently in draft). It introduces the viewer, 4D rotation, the project-bible/work-order method and an optional extension using a suitable video of your own. The publication link will be added when the tutorial is public.
+**Mission 01 · Can We See Time? Exploring Four Dimensions with Codex** is a companion step-by-step tutorial prepared for DEV Community (currently in draft). It introduces the viewer, 4D rotation, the project-bible/work-order method and an optional extension using a suitable video of your own.
+[Read it here.](https://dev.to/minervarose/can-we-see-time-exploring-four-dimensions-with-codex-2hm4)
 
 ## Citation and archiving
 
